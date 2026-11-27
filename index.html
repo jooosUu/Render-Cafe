@@ -3,134 +3,424 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Llantas Boyacá — Proyecto</title>
+<title>Llantas Boyacá — Fachada y café</title>
 <style>
-  :root { --navy:#1A4262; --bg:#f4f3f0; --ink:#1d1d1d; --muted:#6b6b6b; }
+  :root {
+    --paper:#efeee9; --ink:#161616; --mute:#77756f; --line:#cfccc4;
+    --navy:#1A4262; --dark:#121212;
+    --pad:clamp(18px,4.5vw,64px);
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:var(--navy); color:#fff; padding:28px 6vw; position:sticky; top:0; z-index:10; }
-  header h1 { margin:0; font-size:22px; letter-spacing:.08em; font-weight:700; }
-  nav { margin-top:10px; display:flex; flex-wrap:wrap; gap:6px 18px; }
-  nav a { color:#cfe0ee; text-decoration:none; font-size:14px; }
-  nav a:hover { color:#fff; }
-  main { padding:10px 6vw 60px; }
-  section { padding-top:30px; scroll-margin-top:90px; }
-  h2 { font-size:18px; font-weight:600; margin:0 0 14px; border-bottom:2px solid var(--navy); padding-bottom:6px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
-  figure { margin:0; background:#fff; cursor:zoom-in; box-shadow:0 1px 3px rgba(0,0,0,.12); }
-  figure img { width:100%; display:block; aspect-ratio:16/10; object-fit:cover; }
-  figcaption { padding:8px 10px; font-size:13px; color:var(--muted); }
-  #pano { position:relative; width:100%; height:70vh; min-height:380px; overflow:hidden; background:#000;
-          cursor:grab; touch-action:none; user-select:none; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+         font:15px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  img { display:block; max-width:100%; }
+  .lbl { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+
+  /* barra superior */
+  .top { position:fixed; inset:0 0 auto 0; z-index:20; display:flex; justify-content:space-between; align-items:center;
+         padding:16px var(--pad); color:#fff; mix-blend-mode:normal; transition:background .3s,color .3s; }
+  .top.solid { background:var(--paper); color:var(--ink); border-bottom:1px solid var(--line); }
+  .brand { font-weight:700; font-size:13px; letter-spacing:.18em; text-decoration:none; }
+  .top nav { display:flex; gap:clamp(12px,2.2vw,30px); font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+  .top nav a { text-decoration:none; opacity:.8; }
+  .top nav a:hover { opacity:1; }
+  .brand { white-space:nowrap; }
+  @media (max-width:760px){ .top nav { gap:12px; font-size:10.5px; letter-spacing:.04em; } }
+  @media (max-width:600px){ .top nav a:not(:nth-child(1)) { display:none; } }
+
+  /* portada */
+  .hero { position:relative; height:100svh; min-height:520px; background:#222 center/cover no-repeat; }
+  .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,0) 24%,rgba(0,0,0,0) 62%,rgba(0,0,0,.55)); }
+  .hero-txt { position:absolute; left:var(--pad); right:var(--pad); bottom:clamp(22px,5vh,48px); z-index:1; color:#fff;
+              display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; }
+  .hero h1 { margin:0; font-size:clamp(34px,6.4vw,92px); line-height:.95; font-weight:700; letter-spacing:-.02em; }
+  .hero p { margin:0; font-size:13px; max-width:300px; opacity:.9; }
+
+  /* secciones */
+  section { padding:clamp(64px,10vw,130px) var(--pad) 0; }
+  .head { display:grid; grid-template-columns:minmax(120px,1fr) 3fr; gap:20px; border-top:1px solid var(--ink); padding-top:14px; margin-bottom:clamp(26px,4vw,48px); }
+  .head h2 { margin:0; font-size:clamp(24px,3.2vw,40px); font-weight:500; letter-spacing:-.01em; line-height:1.05; }
+  .head p { margin:10px 0 0; color:var(--mute); max-width:560px; }
+  @media (max-width:700px){ .head { grid-template-columns:1fr; gap:6px; } }
+
+  figure { margin:0; }
+  figcaption { display:flex; justify-content:space-between; gap:12px; padding-top:8px; font-size:12px; color:var(--mute); }
+  .ph { cursor:zoom-in; background:#ddd; overflow:hidden; }
+  .ph img { width:100%; height:100%; object-fit:cover; transition:transform .6s ease; }
+  .ph:hover img { transform:scale(1.015); }
+
+  /* fachada */
+  .fach { display:grid; grid-template-columns:1fr 1fr; gap:clamp(14px,2vw,28px); }
+  .fach .full { grid-column:1/-1; }
+  .fach .full .ph { aspect-ratio:2400/1018; }
+  .fach .half .ph { aspect-ratio:1578/656; }
+  @media (max-width:700px){ .fach { grid-template-columns:1fr; } }
+
+  /* café */
+  .tabs { display:flex; gap:22px; flex-wrap:wrap; margin-bottom:22px; font-size:13px; }
+  .tabs button { background:none; border:0; padding:0 0 4px; font:inherit; color:var(--mute); cursor:pointer; border-bottom:1px solid transparent; }
+  .tabs button.on { color:var(--ink); border-color:var(--ink); }
+  .cafe { display:grid; grid-template-columns:repeat(6,1fr); gap:clamp(12px,1.6vw,22px); }
+  .cafe figure:nth-child(1) { grid-column:1/5; grid-row:1/3; }
+  .cafe figure:nth-child(2) { grid-column:5/7; }
+  .cafe figure:nth-child(3) { grid-column:5/7; }
+  .cafe figure:nth-child(n+4) { grid-column:span 2; }
+  .cafe figure:nth-child(1) .ph { aspect-ratio:auto; height:calc(100% - 26px); }
+  .cafe .ph { aspect-ratio:16/10; }
+  @media (max-width:800px){ .cafe { grid-template-columns:1fr 1fr; }
+    .cafe figure:nth-child(n) { grid-column:auto; grid-row:auto; }
+    .cafe figure:nth-child(1) { grid-column:1/-1; }
+    .cafe figure:nth-child(1) .ph { aspect-ratio:16/10; height:auto; } }
+
+  /* 360 */
+  .dark { background:var(--dark); color:#eee; margin-top:clamp(64px,10vw,130px); padding-bottom:clamp(40px,6vw,80px); }
+  .dark .head { border-color:#eee; }
+  .dark .head p, .dark .lbl { color:#9a9890; }
+  #pano { position:relative; height:min(78vh,760px); min-height:360px; overflow:hidden; background:#000; cursor:grab; touch-action:none; user-select:none; }
   #pano:active { cursor:grabbing; }
   #cam { position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d; }
   #cube { position:absolute; transform-style:preserve-3d; }
-  #cube img { position:absolute; left:-768px; top:-768px; width:1536px; height:1536px;
-              backface-visibility:hidden; -webkit-user-drag:none; }
-  .hint { position:absolute; left:12px; bottom:10px; color:#fff; font-size:13px; opacity:.85;
-          background:rgba(0,0,0,.45); padding:5px 10px; pointer-events:none; }
-  .pbtn { position:absolute; right:10px; bottom:10px; display:flex; gap:6px; }
-  .pbtn button { background:rgba(0,0,0,.55); color:#fff; border:0; width:36px; height:36px; font-size:20px; cursor:pointer; }
-  #lb { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; z-index:50; }
+  #cube img { position:absolute; left:-768px; top:-768px; width:1536px; height:1536px; max-width:none; backface-visibility:hidden; -webkit-user-drag:none; }
+  .pano-bar { display:flex; justify-content:space-between; align-items:center; padding-top:10px; font-size:12px; color:#9a9890; }
+  .pano-bar button { background:none; border:1px solid #555; color:#ddd; width:30px; height:30px; font-size:16px; cursor:pointer; margin-left:6px; }
+
+  /* comparador */
+  .cmp-ctl { display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:16px; }
+  .views { display:flex; gap:8px; flex-wrap:wrap; font-size:12px; }
+  .views button { background:none; border:1px solid var(--line); padding:4px 9px; font:inherit; color:var(--mute); cursor:pointer; }
+  .views button.on { border-color:var(--ink); color:var(--ink); }
+  #cmp { position:relative; overflow:hidden; background:#ddd; cursor:ew-resize; touch-action:none; user-select:none; }
+  #cmp img { width:100%; }
+  #cmp .a { position:absolute; inset:0; height:100%; object-fit:cover; clip-path:inset(0 50% 0 0); }
+  #cmp .bar { position:absolute; top:0; bottom:0; left:50%; width:1px; background:#fff; }
+  #cmp .bar::after { content:""; position:absolute; top:50%; left:-9px; width:18px; height:18px; margin-top:-9px; border:1px solid #fff; border-radius:50%; background:rgba(0,0,0,.25); }
+  #cmp .tag { position:absolute; bottom:10px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  #cmp .ta { left:12px; } #cmp .tb { right:12px; }
+
+  /* archivo */
+  .arch { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(12px,1.6vw,22px); align-items:end; }
+  .arch .ph img { height:auto; }
+  @media (max-width:700px){ .arch { grid-template-columns:1fr; } }
+
+  /* descargas */
+  .dl { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+  .dl li { display:grid; grid-template-columns:1fr auto auto; gap:24px; align-items:baseline; padding:16px 0; border-bottom:1px solid var(--line); }
+  .dl .sz { color:var(--mute); font-size:12px; }
+  .dl a, .dl button { font:inherit; font-size:13px; background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; text-underline-offset:3px; color:var(--ink); }
+  .dl span.t { font-size:16px; }
+
+  footer { padding:clamp(60px,8vw,110px) var(--pad) 30px; display:flex; justify-content:space-between; font-size:12px; color:var(--mute); }
+
+  /* visor */
+  #lb { position:fixed; inset:0; z-index:50; background:rgba(14,14,14,.96); display:none; flex-direction:column; }
   #lb.on { display:flex; }
-  #lb img { max-width:94vw; max-height:86vh; }
-  #lb .cap { position:absolute; bottom:18px; color:#ddd; font-size:14px; width:100%; text-align:center; }
-  #lb button { position:absolute; top:50%; transform:translateY(-50%); background:none; border:0; color:#fff; font-size:46px; cursor:pointer; padding:20px; }
-  #lb .prev { left:0; } #lb .next { right:0; }
-  #lb .x { top:30px; right:10px; transform:none; font-size:34px; }
-  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+  #lb .stage { flex:1; display:flex; align-items:center; justify-content:center; padding:20px 60px; min-height:0; }
+  #lb img { max-width:100%; max-height:100%; }
+  #lb .bar { display:flex; justify-content:space-between; align-items:center; padding:12px 20px; color:#bbb; font-size:12px; }
+  #lb .bar a, #lb .bar button { color:#eee; background:none; border:0; font:inherit; cursor:pointer; margin-left:18px; }
+  #lb .nav { position:absolute; top:50%; transform:translateY(-50%); background:none; border:0; color:#ddd; font-size:34px; cursor:pointer; padding:20px 14px; }
+  #lb .prev { left:4px; } #lb .next { right:4px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>LLANTAS BOYACÁ</h1>
-  <nav id="nav"><a href="#recorrido">Recorrido 360°</a></nav>
+<header class="top" id="top">
+  <a class="brand" href="#">LLANTAS BOYACÁ</a>
+  <nav>
+    <a href="#comparar">Comparar</a>
+    <a href="#recorrido">Vista 360°</a>
+    <a href="#fachada">Fachada</a>
+    <a href="#cafe">Café</a>
+    <a href="#descargas">Descargas</a>
+  </nav>
 </header>
-<main>
-  <section id="recorrido">
-    <h2>Recorrido 360° — Café</h2>
-    <div id="pano">
-      <div id="cam"><div id="cube">
-        <img src="360/f.jpg" style="transform:translateZ(-767px)" alt="">
-        <img src="360/b.jpg" style="transform:rotateY(180deg) translateZ(-767px)" alt="">
-        <img src="360/r.jpg" style="transform:rotateY(-90deg) translateZ(-767px)" alt="">
-        <img src="360/l.jpg" style="transform:rotateY(90deg) translateZ(-767px)" alt="">
-        <img src="360/u.jpg" style="transform:rotateX(-90deg) translateZ(-767px)" alt="">
-        <img src="360/d.jpg" style="transform:rotateX(90deg) translateZ(-767px)" alt="">
-      </div></div>
-      <div class="hint">Arrastre para mirar alrededor · rueda para acercar</div>
-      <div class="pbtn"><button id="zin" title="Acercar">+</button><button id="zout" title="Alejar">−</button></div>
-    </div>
-  </section>
-  <div id="galeria"></div>
-</main>
-<footer>Llantas Boyacá — imágenes del proyecto</footer>
 
-<div id="lb"><button class="x" title="Cerrar">×</button><button class="prev">‹</button>
-  <img alt=""><button class="next">›</button><div class="cap"></div></div>
+<div class="hero" style="background-image:url(img/02.jpg)">
+  <div class="hero-txt">
+    <h1>Llantas<br>Boyacá</h1>
+    <p>Renovación de fachada y nuevo café sobre la Cra. 11. Fotomontajes, imágenes del interior y vista 360°.</p>
+  </div>
+</div>
+
+<section id="comparar">
+  <div class="head"><span class="lbl">01</span><div><h2>Comparar</h2>
+    <p>Mueva la línea sobre la imagen para ver las dos opciones en el mismo encuadre.</p></div></div>
+  <div class="cmp-ctl">
+    <div class="tabs" id="cmp-tabs" style="margin:0"></div>
+    <div class="views" id="cmp-views"></div>
+  </div>
+  <div id="cmp"><img class="b" alt=""><img class="a" alt=""><div class="bar"></div><span class="tag ta"></span><span class="tag tb"></span></div>
+</section>
+
+<section class="dark" id="recorrido">
+  <div class="head"><span class="lbl">02</span><div><h2>Vista 360°</h2>
+    <p>Desde el centro del café. Arrastre para mirar alrededor; Ctrl + rueda o botones para acercar.</p></div></div>
+  <div id="pano">
+    <div id="cam"><div id="cube">
+      <img src="360/f.jpg" style="transform:translateZ(-767px)" alt="">
+      <img src="360/b.jpg" style="transform:rotateY(180deg) translateZ(-767px)" alt="">
+      <img src="360/r.jpg" style="transform:rotateY(-90deg) translateZ(-767px)" alt="">
+      <img src="360/l.jpg" style="transform:rotateY(90deg) translateZ(-767px)" alt="">
+      <img src="360/u.jpg" style="transform:rotateX(-90deg) translateZ(-767px)" alt="">
+      <img src="360/d.jpg" style="transform:rotateX(90deg) translateZ(-767px)" alt="">
+    </div></div>
+  </div>
+  <div class="pano-bar"><span>Render Blender · cámara a altura de ojo</span>
+    <span><button id="zout" title="Alejar">−</button><button id="zin" title="Acercar">+</button></span></div>
+</section>
+
+<section id="fachada">
+  <div class="head"><span class="lbl">03</span><div><h2>Fachada</h2>
+    <p>Fotomontajes sobre la fotografía del lugar. La fachada principal en sus dos versiones de aviso y el costado sobre la Cra. 11.</p></div></div>
+  <div class="fach" id="fach"></div>
+</section>
+
+
+
+<section id="cafe">
+  <div class="head"><span class="lbl">04</span><div><h2>Café</h2>
+    <p>Seis vistas del interior. La estructura —viga, columna y escalera— va en blanco según el modelo; se incluye la alternativa en negro y los renders base de Blender.</p></div></div>
+  <div class="tabs" id="cafe-tabs"></div>
+  <div class="cafe" id="cafe-grid"></div>
+</section>
+
+
+
+
+
+<section id="archivo">
+  <div class="head"><span class="lbl">05</span><div><h2>Renders sin montaje</h2>
+    <p>El modelo 3D de la fachada sin fotomontaje, para revisión de volumen y aviso.</p></div></div>
+  <div class="arch" id="arch"></div>
+</section>
+
+<section id="descargas">
+  <div class="head"><span class="lbl">06</span><div><h2>Descargas</h2></div></div>
+  <ul class="dl">
+    <li><span class="t">Imágenes</span><span class="sz">PDF · 30 páginas · 14 MB</span>
+      <a href="docs/Imagenes.pdf" download>Descargar</a></li>
+    <li><span class="t">Resumen</span><span class="sz">PDF · 10 páginas · 6 MB</span>
+      <a href="docs/Resumen.pdf" download>Descargar</a></li>
+    <li><span class="t">Fotos sueltas</span><span class="sz" id="zip-status">ZIP · 5 carpetas</span>
+      <button id="btn-zip-all" type="button">Descargar</button></li>
+  </ul>
+</section>
+
+<footer><span>Llantas Boyacá</span><span>Fachada y café</span></footer>
+
+<div id="lb">
+  <div class="stage"><img alt=""></div>
+  <button class="nav prev" title="Anterior">‹</button><button class="nav next" title="Siguiente">›</button>
+  <div class="bar"><span class="cap"></span><span><a class="dl1" download>Descargar</a><button class="x">Cerrar</button></span></div>
+</div>
 
 <script>
-const DATA = [{"sec": "Fachadas", "items": [{"t": "Fachada principal — Michelin", "src": "img/01.jpg", "th": "img/01_t.jpg"}, {"t": "Fachada principal — Llantas Boyacá", "src": "img/02.jpg", "th": "img/02_t.jpg"}, {"t": "Costado sobre la Cra. 11", "src": "img/03.jpg", "th": "img/03_t.jpg"}]}, {"sec": "Café — estructura blanca (según modelo)", "items": [{"t": "Vista principal", "src": "img/04.jpg", "th": "img/04_t.jpg"}, {"t": "Banca y llantas", "src": "img/05.jpg", "th": "img/05_t.jpg"}, {"t": "Desde el fondo", "src": "img/06.jpg", "th": "img/06_t.jpg"}, {"t": "Desde la ventana", "src": "img/07.jpg", "th": "img/07_t.jpg"}, {"t": "Escalera", "src": "img/08.jpg", "th": "img/08_t.jpg"}, {"t": "Mesa redonda y llantas", "src": "img/09.jpg", "th": "img/09_t.jpg"}]}, {"sec": "Café — estructura negra", "items": [{"t": "Vista principal", "src": "img/10.jpg", "th": "img/10_t.jpg"}, {"t": "Banca y llantas", "src": "img/11.jpg", "th": "img/11_t.jpg"}, {"t": "Desde el fondo", "src": "img/12.jpg", "th": "img/12_t.jpg"}, {"t": "Desde la ventana", "src": "img/13.jpg", "th": "img/13_t.jpg"}, {"t": "Escalera", "src": "img/14.jpg", "th": "img/14_t.jpg"}, {"t": "Mesa redonda y llantas", "src": "img/15.jpg", "th": "img/15_t.jpg"}]}, {"sec": "Café — renders Blender", "items": [{"t": "Vista principal", "src": "img/16.jpg", "th": "img/16_t.jpg"}, {"t": "Banca y llantas", "src": "img/17.jpg", "th": "img/17_t.jpg"}, {"t": "Desde el fondo", "src": "img/18.jpg", "th": "img/18_t.jpg"}, {"t": "Desde la ventana", "src": "img/19.jpg", "th": "img/19_t.jpg"}, {"t": "Escalera", "src": "img/20.jpg", "th": "img/20_t.jpg"}, {"t": "Mesa redonda y llantas", "src": "img/21.jpg", "th": "img/21_t.jpg"}]}, {"sec": "Renders sin montaje", "items": [{"t": "Fachada — Michelin", "src": "img/22.jpg", "th": "img/22_t.jpg"}, {"t": "Fachada — Llantas Boyacá", "src": "img/23.jpg", "th": "img/23_t.jpg"}, {"t": "Costado Cra. 11", "src": "img/24.jpg", "th": "img/24_t.jpg"}]}];
+// ---------- datos ----------
+const V = ['Vista principal','Banca y llantas','Desde el fondo','Desde la ventana','Escalera','Mesa redonda y llantas'];
+const n2 = i => String(i).padStart(2,'0');
+const it = (i, t, carpeta) => ({src:'img/'+n2(i)+'.jpg', th:'img/'+n2(i)+'_t.jpg', t,
+  zipPath: carpeta + '/' + n2(i) + '_' + t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_') + '.jpg'});
+const FACH = [it(1,'Fachada principal — aviso Michelin','01_Fachada'), it(2,'Fachada principal — aviso Llantas Boyacá','01_Fachada'), it(3,'Costado sobre la Cra. 11','01_Fachada')];
+const CAFE = {
+  'Estructura blanca (modelo)': V.map((t,k)=>it(4+k,t,'02_Cafe_estructura_blanca')),
+  'Estructura negra': V.map((t,k)=>it(10+k,t,'03_Cafe_estructura_negra')),
+  'Render Blender': V.map((t,k)=>it(16+k,t,'04_Cafe_render_Blender')),
+};
+const ARCH = [it(22,'Fachada — Michelin','05_Renders_sin_montaje'), it(23,'Fachada — Llantas Boyacá','05_Renders_sin_montaje'), it(24,'Costado Cra. 11','05_Renders_sin_montaje')];
+const todas = [...FACH, ...Object.values(CAFE).flat(), ...ARCH];
 
-// ---------- galeria ----------
-const gal = document.getElementById('galeria'), nav = document.getElementById('nav');
-const todas = [];
-DATA.forEach((s, i) => {
-  const id = 's' + i;
-  const sec = document.createElement('section'); sec.id = id;
-  sec.innerHTML = '<h2>' + s.sec + '</h2><div class="grid"></div>';
-  const grid = sec.querySelector('.grid');
-  s.items.forEach(it => {
-    const k = todas.length; todas.push({src: it.src, cap: s.sec + ' — ' + it.t});
-    const f = document.createElement('figure');
-    f.innerHTML = '<img loading="lazy" src="' + it.th + '" alt=""><figcaption>' + it.t + '</figcaption>';
-    f.onclick = () => abrir(k);
-    grid.appendChild(f);
-  });
-  gal.appendChild(sec);
-  const a = document.createElement('a'); a.href = '#' + id; a.textContent = s.sec; nav.appendChild(a);
-});
+// ---------- barra superior ----------
+const top_ = document.getElementById('top');
+const onScroll = () => top_.classList.toggle('solid', scrollY > innerHeight - 70);
+addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+// ---------- figuras ----------
+function fig(x, cls, big) {
+  const f = document.createElement('figure'); if (cls) f.className = cls;
+  f.innerHTML = '<div class="ph"><img loading="lazy" src="' + (big ? x.src : x.th) + '" alt=""></div><figcaption><span>' + x.t + '</span></figcaption>';
+  f.querySelector('.ph').onclick = () => abrir(todas.indexOf(x));
+  return f;
+}
+const fach = document.getElementById('fach');
+fach.append(fig(FACH[1],'full',true), fig(FACH[0],'half'), fig(FACH[2],'half'));
+const arch = document.getElementById('arch'); ARCH.forEach(x => arch.append(fig(x)));
+
+// ---------- café con pestañas ----------
+const ct = document.getElementById('cafe-tabs'), cg = document.getElementById('cafe-grid');
+function tabs(el, names, onPick) {
+  el.innerHTML = '';
+  names.forEach((nm, i) => { const b = document.createElement('button'); b.textContent = nm;
+    b.onclick = () => { [...el.children].forEach(c => c.classList.remove('on')); b.classList.add('on'); onPick(nm, i); };
+    el.append(b); if (i === 0) b.classList.add('on'); });
+  onPick(names[0], 0);
+}
+tabs(ct, Object.keys(CAFE), nm => { cg.innerHTML = ''; CAFE[nm].forEach((x,i) => cg.append(fig(x, '', i === 0))); });
 
 // ---------- visor ----------
-const lb = document.getElementById('lb'), lbi = lb.querySelector('img'), lbc = lb.querySelector('.cap');
+const lb = document.getElementById('lb'), lbi = lb.querySelector('img'), lbc = lb.querySelector('.cap'), lbd = lb.querySelector('.dl1');
 let cur = 0;
-function abrir(k) { cur = (k + todas.length) % todas.length; lbi.src = todas[cur].src; lbc.textContent = todas[cur].cap; lb.classList.add('on'); }
-lb.querySelector('.prev').onclick = e => { e.stopPropagation(); abrir(cur - 1); };
-lb.querySelector('.next').onclick = e => { e.stopPropagation(); abrir(cur + 1); };
-lb.querySelector('.x').onclick = () => lb.classList.remove('on');
-lb.onclick = e => { if (e.target === lb) lb.classList.remove('on'); };
-document.addEventListener('keydown', e => {
-  if (!lb.classList.contains('on')) return;
-  if (e.key === 'Escape') lb.classList.remove('on');
-  if (e.key === 'ArrowRight') abrir(cur + 1);
-  if (e.key === 'ArrowLeft') abrir(cur - 1);
-});
+function abrir(k) { cur = (k + todas.length) % todas.length; const x = todas[cur];
+  lbi.src = x.src; lbc.textContent = (cur+1) + ' / ' + todas.length + ' — ' + x.t; lbd.href = x.src; lbd.download = x.zipPath.split('/')[1]; lb.classList.add('on'); }
+const cerrar = () => lb.classList.remove('on');
+lb.querySelector('.prev').onclick = () => abrir(cur - 1);
+lb.querySelector('.next').onclick = () => abrir(cur + 1);
+lb.querySelector('.x').onclick = cerrar;
+lb.querySelector('.stage').onclick = e => { if (e.target !== lbi) cerrar(); };
+addEventListener('keydown', e => { if (!lb.classList.contains('on')) return;
+  if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowRight') abrir(cur + 1); if (e.key === 'ArrowLeft') abrir(cur - 1); });
 
-// ---------- 360 (cubo CSS, funciona sin servidor) ----------
+// ---------- 360 ----------
 const pano = document.getElementById('pano'), cam = document.getElementById('cam'), cube = document.getElementById('cube');
-let yaw = 0, pitch = 0, fov = 80, drag = null, auto = true;
+let yaw = 0, pitch = 0, fov = 85, drag = null, auto = true;
 function render() {
-  const w = pano.clientWidth;
-  const p = (w / 2) / Math.tan(fov * Math.PI / 360);
+  const p = (pano.clientWidth / 2) / Math.tan(fov * Math.PI / 360);
   pano.style.perspective = p + 'px';
   cam.style.transform = 'translateZ(' + p + 'px)';
   cube.style.transform = 'rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg)';
 }
-pano.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, yaw, pitch}; auto = false; pano.setPointerCapture(e.pointerId); });
-pano.addEventListener('pointermove', e => {
-  if (!drag) return;
-  const k = fov / pano.clientWidth;
-  yaw = drag.yaw - (e.clientX - drag.x) * k;
-  pitch = Math.max(-85, Math.min(85, drag.pitch + (e.clientY - drag.y) * k));
-  render();
-});
+pano.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, yaw, pitch}; auto = false; pano.setPointerCapture(e.pointerId); });
+pano.addEventListener('pointermove', e => { if (!drag) return; const k = fov / pano.clientWidth;
+  yaw = drag.yaw - (e.clientX - drag.x) * k; pitch = Math.max(-85, Math.min(85, drag.pitch + (e.clientY - drag.y) * k)); render(); });
 pano.addEventListener('pointerup', () => drag = null);
-pano.addEventListener('wheel', e => { e.preventDefault(); fov = Math.max(35, Math.min(110, fov + e.deltaY * 0.05)); render(); }, {passive: false});
+pano.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); fov = Math.max(35, Math.min(110, fov + e.deltaY * .05)); render(); }, {passive:false});
 document.getElementById('zin').onclick = () => { fov = Math.max(35, fov - 10); render(); };
 document.getElementById('zout').onclick = () => { fov = Math.min(110, fov + 10); render(); };
-window.addEventListener('resize', render);
-(function girar() { if (auto) { yaw -= 0.04; render(); } requestAnimationFrame(girar); })();
+addEventListener('resize', render);
+const io = new IntersectionObserver(es => es.forEach(e => pano.dataset.vis = e.isIntersecting ? 1 : ''));
+io.observe(pano);
+(function girar(){ if (auto && pano.dataset.vis) { yaw -= .035; render(); } requestAnimationFrame(girar); })();
 render();
+
+// ---------- comparador ----------
+const cmp = document.getElementById('cmp'), ca = cmp.querySelector('.a'), cb = cmp.querySelector('.b'),
+      bar = cmp.querySelector('.bar'), ta = cmp.querySelector('.ta'), tb = cmp.querySelector('.tb'),
+      cv = document.getElementById('cmp-views');
+const PARES = {
+  'Fachada · aviso': {a:'Michelin', b:'Llantas Boyacá', pares:[['img/01.jpg','img/02.jpg']]},
+  'Café · estructura': {a:'Blanca', b:'Negra', pares:V.map((_,k)=>['img/'+n2(4+k)+'.jpg','img/'+n2(10+k)+'.jpg'])},
+};
+let modo;
+function ponPar(k) { const [a,b] = PARES[modo].pares[k]; ca.src = a; cb.src = b;
+  [...cv.children].forEach((c,i) => c.classList.toggle('on', i === k)); }
+tabs(document.getElementById('cmp-tabs'), Object.keys(PARES), nm => {
+  modo = nm; ta.textContent = PARES[nm].a; tb.textContent = PARES[nm].b; cv.innerHTML = '';
+  if (PARES[nm].pares.length > 1) V.forEach((t,k) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => ponPar(k); cv.append(b); });
+  ponPar(0);
+});
+function mover(x) { const r = cmp.getBoundingClientRect(); const f = Math.max(0, Math.min(1, (x - r.left) / r.width));
+  ca.style.clipPath = 'inset(0 ' + (100 - f*100) + '% 0 0)'; bar.style.left = (f*100) + '%'; }
+let cd = false;
+cmp.addEventListener('pointerdown', e => { cd = true; cmp.setPointerCapture(e.pointerId); mover(e.clientX); });
+cmp.addEventListener('pointermove', e => { if (cd) mover(e.clientX); });
+cmp.addEventListener('pointerup', () => cd = false);
 </script>
-</body>
-</html>
+<script>
+// ---------- Generador ZIP en cliente (STORE + CRC32) ----------
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipBlob(entries) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const ent of entries) {
+    const nameBytes = enc.encode(ent.name);
+    const data = ent.data;
+    const crc = crc32(data);
+    const len = data.length;
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, len, true);
+    lv.setUint32(22, len, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lh.set(nameBytes, 30);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, len, true);
+    cv.setUint32(24, len, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+
+    localParts.push(lh, data);
+    centralParts.push(ch);
+    offset += lh.length + len;
+  }
+
+  const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+
+  return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+}
+
+const zipBtn = document.getElementById('btn-zip-all');
+const zipStatus = document.getElementById('zip-status');
+zipBtn.addEventListener('click', async () => {
+  if (zipBtn.disabled) return;
+  zipBtn.disabled = true;
+  const origText = zipBtn.textContent;
+  try {
+    const entries = [];
+    for (let i = 0; i < todas.length; i++) {
+      const it = todas[i];
+      zipBtn.textContent = 'Empacando ' + (i + 1) + '/' + todas.length + '...';
+      const resp = await fetch(it.src);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const buf = new Uint8Array(await resp.arrayBuffer());
+      entries.push({ name: it.zipPath, data: buf });
+    }
+    zipBtn.textContent = 'Generando ZIP...';
+    const blob = buildZipBlob(entries);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Fotos.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    zipStatus.textContent = 'ZIP descargado (' + (blob.size / (1024 * 1024)).toFixed(1) + ' MB)';
+  } catch (err) {
+    zipStatus.textContent = 'No se pudo empacar en modo archivo local; use servidor web.';
+  } finally {
+    zipBtn.disabled = false;
+    zipBtn.textContent = origText;
+  }
+});
+</script>
+</body></html>
