@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Llantas Boyacá — Proyecto</title>
+<style>
+  :root { --navy:#1A4262; --bg:#f4f3f0; --ink:#1d1d1d; --muted:#6b6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--navy); color:#fff; padding:28px 6vw; position:sticky; top:0; z-index:10; }
+  header h1 { margin:0; font-size:22px; letter-spacing:.08em; font-weight:700; }
+  nav { margin-top:10px; display:flex; flex-wrap:wrap; gap:6px 18px; }
+  nav a { color:#cfe0ee; text-decoration:none; font-size:14px; }
+  nav a:hover { color:#fff; }
+  main { padding:10px 6vw 60px; }
+  section { padding-top:30px; scroll-margin-top:90px; }
+  h2 { font-size:18px; font-weight:600; margin:0 0 14px; border-bottom:2px solid var(--navy); padding-bottom:6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+  figure { margin:0; background:#fff; cursor:zoom-in; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  figure img { width:100%; display:block; aspect-ratio:16/10; object-fit:cover; }
+  figcaption { padding:8px 10px; font-size:13px; color:var(--muted); }
+  #pano { position:relative; width:100%; height:70vh; min-height:380px; overflow:hidden; background:#000;
+          cursor:grab; touch-action:none; user-select:none; }
+  #pano:active { cursor:grabbing; }
+  #cam { position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d; }
+  #cube { position:absolute; transform-style:preserve-3d; }
+  #cube img { position:absolute; left:-768px; top:-768px; width:1536px; height:1536px;
+              backface-visibility:hidden; -webkit-user-drag:none; }
+  .hint { position:absolute; left:12px; bottom:10px; color:#fff; font-size:13px; opacity:.85;
+          background:rgba(0,0,0,.45); padding:5px 10px; pointer-events:none; }
+  .pbtn { position:absolute; right:10px; bottom:10px; display:flex; gap:6px; }
+  .pbtn button { background:rgba(0,0,0,.55); color:#fff; border:0; width:36px; height:36px; font-size:20px; cursor:pointer; }
+  #lb { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; z-index:50; }
+  #lb.on { display:flex; }
+  #lb img { max-width:94vw; max-height:86vh; }
+  #lb .cap { position:absolute; bottom:18px; color:#ddd; font-size:14px; width:100%; text-align:center; }
+  #lb button { position:absolute; top:50%; transform:translateY(-50%); background:none; border:0; color:#fff; font-size:46px; cursor:pointer; padding:20px; }
+  #lb .prev { left:0; } #lb .next { right:0; }
+  #lb .x { top:30px; right:10px; transform:none; font-size:34px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LLANTAS BOYACÁ</h1>
+  <nav id="nav"><a href="#recorrido">Recorrido 360°</a></nav>
+</header>
+<main>
+  <section id="recorrido">
+    <h2>Recorrido 360° — Café</h2>
+    <div id="pano">
+      <div id="cam"><div id="cube">
+        <img src="360/f.jpg" style="transform:translateZ(-767px)" alt="">
+        <img src="360/b.jpg" style="transform:rotateY(180deg) translateZ(-767px)" alt="">
+        <img src="360/r.jpg" style="transform:rotateY(-90deg) translateZ(-767px)" alt="">
+        <img src="360/l.jpg" style="transform:rotateY(90deg) translateZ(-767px)" alt="">
+        <img src="360/u.jpg" style="transform:rotateX(-90deg) translateZ(-767px)" alt="">
+        <img src="360/d.jpg" style="transform:rotateX(90deg) translateZ(-767px)" alt="">
+      </div></div>
+      <div class="hint">Arrastre para mirar alrededor · rueda para acercar</div>
+      <div class="pbtn"><button id="zin" title="Acercar">+</button><button id="zout" title="Alejar">−</button></div>
+    </div>
+  </section>
+  <div id="galeria"></div>
+</main>
+<footer>Llantas Boyacá — imágenes del proyecto</footer>
+
+<div id="lb"><button class="x" title="Cerrar">×</button><button class="prev">‹</button>
+  <img alt=""><button class="next">›</button><div class="cap"></div></div>
+
+<script>
+const DATA = [{"sec": "Fachadas", "items": [{"t": "Fachada principal — Michelin", "src": "img/01.jpg", "th": "img/01_t.jpg"}, {"t": "Fachada principal — Llantas Boyacá", "src": "img/02.jpg", "th": "img/02_t.jpg"}, {"t": "Costado sobre la Cra. 11", "src": "img/03.jpg", "th": "img/03_t.jpg"}]}, {"sec": "Café — estructura blanca (según modelo)", "items": [{"t": "Vista principal", "src": "img/04.jpg", "th": "img/04_t.jpg"}, {"t": "Banca y llantas", "src": "img/05.jpg", "th": "img/05_t.jpg"}, {"t": "Desde el fondo", "src": "img/06.jpg", "th": "img/06_t.jpg"}, {"t": "Desde la ventana", "src": "img/07.jpg", "th": "img/07_t.jpg"}, {"t": "Escalera", "src": "img/08.jpg", "th": "img/08_t.jpg"}, {"t": "Mesa redonda y llantas", "src": "img/09.jpg", "th": "img/09_t.jpg"}]}, {"sec": "Café — estructura negra", "items": [{"t": "Vista principal", "src": "img/10.jpg", "th": "img/10_t.jpg"}, {"t": "Banca y llantas", "src": "img/11.jpg", "th": "img/11_t.jpg"}, {"t": "Desde el fondo", "src": "img/12.jpg", "th": "img/12_t.jpg"}, {"t": "Desde la ventana", "src": "img/13.jpg", "th": "img/13_t.jpg"}, {"t": "Escalera", "src": "img/14.jpg", "th": "img/14_t.jpg"}, {"t": "Mesa redonda y llantas", "src": "img/15.jpg", "th": "img/15_t.jpg"}]}, {"sec": "Café — renders Blender", "items": [{"t": "Vista principal", "src": "img/16.jpg", "th": "img/16_t.jpg"}, {"t": "Banca y llantas", "src": "img/17.jpg", "th": "img/17_t.jpg"}, {"t": "Desde el fondo", "src": "img/18.jpg", "th": "img/18_t.jpg"}, {"t": "Desde la ventana", "src": "img/19.jpg", "th": "img/19_t.jpg"}, {"t": "Escalera", "src": "img/20.jpg", "th": "img/20_t.jpg"}, {"t": "Mesa redonda y llantas", "src": "img/21.jpg", "th": "img/21_t.jpg"}]}, {"sec": "Renders sin montaje", "items": [{"t": "Fachada — Michelin", "src": "img/22.jpg", "th": "img/22_t.jpg"}, {"t": "Fachada — Llantas Boyacá", "src": "img/23.jpg", "th": "img/23_t.jpg"}, {"t": "Costado Cra. 11", "src": "img/24.jpg", "th": "img/24_t.jpg"}]}];
+
+// ---------- galeria ----------
+const gal = document.getElementById('galeria'), nav = document.getElementById('nav');
+const todas = [];
+DATA.forEach((s, i) => {
+  const id = 's' + i;
+  const sec = document.createElement('section'); sec.id = id;
+  sec.innerHTML = '<h2>' + s.sec + '</h2><div class="grid"></div>';
+  const grid = sec.querySelector('.grid');
+  s.items.forEach(it => {
+    const k = todas.length; todas.push({src: it.src, cap: s.sec + ' — ' + it.t});
+    const f = document.createElement('figure');
+    f.innerHTML = '<img loading="lazy" src="' + it.th + '" alt=""><figcaption>' + it.t + '</figcaption>';
+    f.onclick = () => abrir(k);
+    grid.appendChild(f);
+  });
+  gal.appendChild(sec);
+  const a = document.createElement('a'); a.href = '#' + id; a.textContent = s.sec; nav.appendChild(a);
+});
+
+// ---------- visor ----------
+const lb = document.getElementById('lb'), lbi = lb.querySelector('img'), lbc = lb.querySelector('.cap');
+let cur = 0;
+function abrir(k) { cur = (k + todas.length) % todas.length; lbi.src = todas[cur].src; lbc.textContent = todas[cur].cap; lb.classList.add('on'); }
+lb.querySelector('.prev').onclick = e => { e.stopPropagation(); abrir(cur - 1); };
+lb.querySelector('.next').onclick = e => { e.stopPropagation(); abrir(cur + 1); };
+lb.querySelector('.x').onclick = () => lb.classList.remove('on');
+lb.onclick = e => { if (e.target === lb) lb.classList.remove('on'); };
+document.addEventListener('keydown', e => {
+  if (!lb.classList.contains('on')) return;
+  if (e.key === 'Escape') lb.classList.remove('on');
+  if (e.key === 'ArrowRight') abrir(cur + 1);
+  if (e.key === 'ArrowLeft') abrir(cur - 1);
+});
+
+// ---------- 360 (cubo CSS, funciona sin servidor) ----------
+const pano = document.getElementById('pano'), cam = document.getElementById('cam'), cube = document.getElementById('cube');
+let yaw = 0, pitch = 0, fov = 80, drag = null, auto = true;
+function render() {
+  const w = pano.clientWidth;
+  const p = (w / 2) / Math.tan(fov * Math.PI / 360);
+  pano.style.perspective = p + 'px';
+  cam.style.transform = 'translateZ(' + p + 'px)';
+  cube.style.transform = 'rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg)';
+}
+pano.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, yaw, pitch}; auto = false; pano.setPointerCapture(e.pointerId); });
+pano.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const k = fov / pano.clientWidth;
+  yaw = drag.yaw - (e.clientX - drag.x) * k;
+  pitch = Math.max(-85, Math.min(85, drag.pitch + (e.clientY - drag.y) * k));
+  render();
+});
+pano.addEventListener('pointerup', () => drag = null);
+pano.addEventListener('wheel', e => { e.preventDefault(); fov = Math.max(35, Math.min(110, fov + e.deltaY * 0.05)); render(); }, {passive: false});
+document.getElementById('zin').onclick = () => { fov = Math.max(35, fov - 10); render(); };
+document.getElementById('zout').onclick = () => { fov = Math.min(110, fov + 10); render(); };
+window.addEventListener('resize', render);
+(function girar() { if (auto) { yaw -= 0.04; render(); } requestAnimationFrame(girar); })();
+render();
+</script>
+</body>
+</html>
