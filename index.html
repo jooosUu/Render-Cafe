@@ -20,29 +20,28 @@
 
   /* barra superior */
   .top { position:fixed; inset:0 0 auto 0; z-index:20; display:flex; justify-content:space-between; align-items:center;
-         padding:16px var(--pad); color:#fff; mix-blend-mode:normal; transition:background .3s,color .3s; }
+         gap:16px; padding:16px var(--pad); color:#fff; mix-blend-mode:normal; transition:background .3s,color .3s; }
   .top.solid { background:var(--paper); color:var(--ink); border-bottom:1px solid var(--line); }
-  .brand { font-weight:700; font-size:13px; letter-spacing:.18em; text-decoration:none; }
+  .brand { font-weight:700; font-size:13px; letter-spacing:.18em; text-decoration:none; white-space:nowrap; }
   .top nav { display:flex; gap:clamp(12px,2.2vw,30px); font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
-  .top nav a { text-decoration:none; opacity:.8; }
+  .top nav a { text-decoration:none; opacity:.8; white-space:nowrap; }
   .top nav a:hover { opacity:1; }
-  .brand { white-space:nowrap; }
-  @media (max-width:760px){ .top nav { gap:12px; font-size:10.5px; letter-spacing:.04em; } }
-  @media (max-width:600px){ .top nav a:not(:nth-child(1)) { display:none; } }
+  @media (max-width:760px){ .top nav { gap:12px; font-size:10.5px; letter-spacing:.04em; overflow-x:auto; scrollbar-width:none; }
+    .top nav::-webkit-scrollbar { display:none; } }
 
   /* portada */
-  .hero { position:relative; height:100svh; min-height:520px; background:#222 center/cover no-repeat; }
-  .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,0) 24%,rgba(0,0,0,0) 62%,rgba(0,0,0,.55)); }
+  .hero { position:relative; height:100svh; min-height:520px; background:#222 center 42%/cover no-repeat; }
+  .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(to bottom,rgba(0,0,0,.52),rgba(0,0,0,0) 24%,rgba(0,0,0,0) 58%,rgba(0,0,0,.62)); }
   .hero-txt { position:absolute; left:var(--pad); right:var(--pad); bottom:clamp(22px,5vh,48px); z-index:1; color:#fff;
               display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; }
   .hero h1 { margin:0; font-size:clamp(34px,6.4vw,92px); line-height:.95; font-weight:700; letter-spacing:-.02em; }
-  .hero p { margin:0; font-size:13px; max-width:300px; opacity:.9; }
+  .hero p { margin:0; font-size:13px; max-width:340px; opacity:.92; }
 
   /* secciones */
   section { padding:clamp(64px,10vw,130px) var(--pad) 0; }
   .head { display:grid; grid-template-columns:minmax(120px,1fr) 3fr; gap:20px; border-top:1px solid var(--ink); padding-top:14px; margin-bottom:clamp(26px,4vw,48px); }
   .head h2 { margin:0; font-size:clamp(24px,3.2vw,40px); font-weight:500; letter-spacing:-.01em; line-height:1.05; }
-  .head p { margin:10px 0 0; color:var(--mute); max-width:560px; }
+  .head p { margin:10px 0 0; color:var(--mute); max-width:580px; }
   @media (max-width:700px){ .head { grid-template-columns:1fr; gap:6px; } }
 
   figure { margin:0; }
@@ -54,9 +53,23 @@
   /* fachada */
   .fach { display:grid; grid-template-columns:1fr 1fr; gap:clamp(14px,2vw,28px); }
   .fach .full { grid-column:1/-1; }
-  .fach .full .ph { aspect-ratio:2400/1018; }
-  .fach .half .ph { aspect-ratio:1578/656; }
+  .fach .full.v4 .ph { aspect-ratio:1250/787; }
+  .fach .full.costado .ph { aspect-ratio:1578/656; }
+  .fach .persp .ph { aspect-ratio:1917/720; }
+  .fach .half .ph { aspect-ratio:2400/1018; }
   @media (max-width:700px){ .fach { grid-template-columns:1fr; } }
+
+  /* detalles (2 + 3 + 2 = 7 sin huecos) */
+  .det { display:grid; grid-template-columns:repeat(6,1fr); gap:clamp(14px,1.8vw,24px); }
+  .det figure:nth-child(-n+2) { grid-column:span 3; }
+  .det figure:nth-child(n+3):nth-child(-n+5) { grid-column:span 2; }
+  .det figure:nth-child(n+6) { grid-column:span 3; }
+  .det .ph { aspect-ratio:3/2; }
+  @media (max-width:860px){ .det { grid-template-columns:1fr 1fr; }
+    .det figure:nth-child(n) { grid-column:auto; }
+    .det figure:first-child { grid-column:1/-1; } }
+  @media (max-width:560px){ .det { grid-template-columns:1fr; }
+    .det figure:first-child { grid-column:auto; } }
 
   /* café */
   .tabs { display:flex; gap:22px; flex-wrap:wrap; margin-bottom:22px; font-size:13px; }
@@ -131,15 +144,16 @@
     <a href="#comparar">Comparar</a>
     <a href="#recorrido">Vista 360°</a>
     <a href="#fachada">Fachada</a>
+    <a href="#detalles">Detalles</a>
     <a href="#cafe">Café</a>
     <a href="#descargas">Descargas</a>
   </nav>
 </header>
 
-<div class="hero" style="background-image:url(img/02.jpg)">
+<div class="hero" style="background-image:url(img/25.jpg)">
   <div class="hero-txt">
     <h1>Llantas<br>Boyacá</h1>
-    <p>Renovación de fachada y nuevo café sobre la Cra. 11. Fotomontajes, imágenes del interior y vista 360°.</p>
+    <p>Renovación de fachada, detalles constructivos y nuevo café sobre la Cra. 11. Fotomontajes, vistas de detalle, interior y vista 360°.</p>
   </div>
 </div>
 
@@ -172,42 +186,42 @@
 
 <section id="fachada">
   <div class="head"><span class="lbl">03</span><div><h2>Fachada</h2>
-    <p>Fotomontajes sobre la fotografía del lugar. La fachada principal en sus dos versiones de aviso y el costado sobre la Cra. 11.</p></div></div>
+    <p>Fotomontaje final sobre fotografía actual del local, perspectivas con las dos opciones de aviso y costado sobre la Cra. 11.</p></div></div>
   <div class="fach" id="fach"></div>
 </section>
 
-
+<section id="detalles">
+  <div class="head"><span class="lbl">04</span><div><h2>Detalles de fachada</h2>
+    <p>Acabados exteriores de la propuesta: placa CB en acero inoxidable, letras corpóreas, acceso principal, ventanería, reja y aviso superior.</p></div></div>
+  <div class="det" id="det"></div>
+</section>
 
 <section id="cafe">
-  <div class="head"><span class="lbl">04</span><div><h2>Café</h2>
+  <div class="head"><span class="lbl">05</span><div><h2>Café</h2>
     <p>Seis vistas del interior. La estructura —viga, columna y escalera— va en blanco según el modelo; se incluye la alternativa en negro y los renders base de Blender.</p></div></div>
   <div class="tabs" id="cafe-tabs"></div>
   <div class="cafe" id="cafe-grid"></div>
 </section>
 
-
-
-
-
 <section id="archivo">
-  <div class="head"><span class="lbl">05</span><div><h2>Renders sin montaje</h2>
+  <div class="head"><span class="lbl">06</span><div><h2>Renders sin montaje</h2>
     <p>El modelo 3D de la fachada sin fotomontaje, para revisión de volumen y aviso.</p></div></div>
   <div class="arch" id="arch"></div>
 </section>
 
 <section id="descargas">
-  <div class="head"><span class="lbl">06</span><div><h2>Descargas</h2></div></div>
+  <div class="head"><span class="lbl">07</span><div><h2>Descargas</h2></div></div>
   <ul class="dl">
-    <li><span class="t">Imágenes</span><span class="sz">PDF · 30 páginas · 14 MB</span>
+    <li><span class="t">Imágenes</span><span class="sz">PDF · 41 páginas · 16.0 MB</span>
       <a href="docs/Imagenes.pdf" download>Descargar</a></li>
-    <li><span class="t">Resumen</span><span class="sz">PDF · 10 páginas · 6 MB</span>
+    <li><span class="t">Resumen</span><span class="sz">PDF · 13 páginas · 6.6 MB</span>
       <a href="docs/Resumen.pdf" download>Descargar</a></li>
-    <li><span class="t">Fotos sueltas</span><span class="sz" id="zip-status">ZIP · 5 carpetas</span>
+    <li><span class="t">Fotos sueltas</span><span class="sz" id="zip-status">ZIP · 34 fotos · 6 carpetas</span>
       <button id="btn-zip-all" type="button">Descargar</button></li>
   </ul>
 </section>
 
-<footer><span>Llantas Boyacá</span><span>Fachada y café</span></footer>
+<footer><span>Llantas Boyacá</span><span>Fachada, detalles y café</span></footer>
 
 <div id="lb">
   <div class="stage"><img alt=""></div>
@@ -220,15 +234,31 @@
 const V = ['Vista principal','Banca y llantas','Desde el fondo','Desde la ventana','Escalera','Mesa redonda y llantas'];
 const n2 = i => String(i).padStart(2,'0');
 const it = (i, t, carpeta) => ({src:'img/'+n2(i)+'.jpg', th:'img/'+n2(i)+'_t.jpg', t,
-  zipPath: carpeta + '/' + n2(i) + '_' + t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_') + '.jpg'});
-const FACH = [it(1,'Fachada principal — aviso Michelin','01_Fachada'), it(2,'Fachada principal — aviso Llantas Boyacá','01_Fachada'), it(3,'Costado sobre la Cra. 11','01_Fachada')];
+  zipPath: carpeta + '/' + n2(i) + '_' + t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_') + '.jpg'});
+const FACH = [
+  it(25,'Fachada principal — fotomontaje final','01_Fachada'),
+  it(26,'Perspectiva fachada — aviso Llantas Boyacá','01_Fachada'),
+  it(27,'Perspectiva fachada — aviso Michelin','01_Fachada'),
+  it(2,'Fachada avenida — aviso Llantas Boyacá','01_Fachada'),
+  it(1,'Fachada avenida — aviso Michelin','01_Fachada'),
+  it(3,'Costado sobre la Cra. 11','01_Fachada')
+];
+const DET = [
+  it(28,'Placa CB en acero inoxidable cepillado','02_Detalles_fachada'),
+  it(29,'Letras corpóreas Llantas Boyacá y capota','02_Detalles_fachada'),
+  it(30,'Acceso principal, puertas azul petróleo y granito','02_Detalles_fachada'),
+  it(31,'Ventana lateral y hoja metálica azul petróleo','02_Detalles_fachada'),
+  it(32,'Reja metálica y zócalo del taller','02_Detalles_fachada'),
+  it(33,'Aviso superior Michelin sobre mástil','02_Detalles_fachada'),
+  it(34,'Placa CB lateral sobre marquesina','02_Detalles_fachada')
+];
 const CAFE = {
-  'Estructura blanca (modelo)': V.map((t,k)=>it(4+k,t,'02_Cafe_estructura_blanca')),
-  'Estructura negra': V.map((t,k)=>it(10+k,t,'03_Cafe_estructura_negra')),
-  'Render Blender': V.map((t,k)=>it(16+k,t,'04_Cafe_render_Blender')),
+  'Estructura blanca (modelo)': V.map((t,k)=>it(4+k,t,'03_Cafe_estructura_blanca')),
+  'Estructura negra': V.map((t,k)=>it(10+k,t,'04_Cafe_estructura_negra')),
+  'Render Blender': V.map((t,k)=>it(16+k,t,'05_Cafe_render_Blender')),
 };
-const ARCH = [it(22,'Fachada — Michelin','05_Renders_sin_montaje'), it(23,'Fachada — Llantas Boyacá','05_Renders_sin_montaje'), it(24,'Costado Cra. 11','05_Renders_sin_montaje')];
-const todas = [...FACH, ...Object.values(CAFE).flat(), ...ARCH];
+const ARCH = [it(22,'Fachada — Michelin','06_Renders_sin_montaje'), it(23,'Fachada — Llantas Boyacá','06_Renders_sin_montaje'), it(24,'Costado Cra. 11','06_Renders_sin_montaje')];
+const todas = [...FACH, ...DET, ...Object.values(CAFE).flat(), ...ARCH];
 
 // ---------- barra superior ----------
 const top_ = document.getElementById('top');
@@ -243,7 +273,16 @@ function fig(x, cls, big) {
   return f;
 }
 const fach = document.getElementById('fach');
-fach.append(fig(FACH[1],'full',true), fig(FACH[0],'half'), fig(FACH[2],'half'));
+fach.append(
+  fig(FACH[0],'full v4',true),
+  fig(FACH[1],'persp'),
+  fig(FACH[2],'persp'),
+  fig(FACH[3],'half'),
+  fig(FACH[4],'half'),
+  fig(FACH[5],'full costado',true)
+);
+const det = document.getElementById('det');
+DET.forEach((x, i) => det.append(fig(x, '', i < 2)));
 const arch = document.getElementById('arch'); ARCH.forEach(x => arch.append(fig(x)));
 
 // ---------- café con pestañas ----------
@@ -297,7 +336,8 @@ const cmp = document.getElementById('cmp'), ca = cmp.querySelector('.a'), cb = c
       bar = cmp.querySelector('.bar'), ta = cmp.querySelector('.ta'), tb = cmp.querySelector('.tb'),
       cv = document.getElementById('cmp-views');
 const PARES = {
-  'Fachada · aviso': {a:'Michelin', b:'Llantas Boyacá', pares:[['img/01.jpg','img/02.jpg']]},
+  'Perspectiva · aviso': {a:'Michelin', b:'Llantas Boyacá', pares:[['img/27.jpg','img/26.jpg']]},
+  'Fachada · avenida': {a:'Michelin', b:'Llantas Boyacá', pares:[['img/01.jpg','img/02.jpg']]},
   'Café · estructura': {a:'Blanca', b:'Negra', pares:V.map((_,k)=>['img/'+n2(4+k)+'.jpg','img/'+n2(10+k)+'.jpg'])},
 };
 let modo;
